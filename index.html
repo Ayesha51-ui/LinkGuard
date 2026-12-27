@@ -154,6 +154,20 @@
   .mtheme{display:flex;gap:6px;padding:6px;background:var(--bg);border-radius:12px;margin-top:6px}
   .mtheme button{flex:1;padding:7px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:1.05rem}
   .mtheme button.on{background:var(--white);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+  .sp{margin:0 0 12px;color:var(--ink)} .sp.small{font-size:.9rem;color:var(--muted);margin:14px 0 0;text-align:center}
+  .semail{font-weight:700;font-size:1.05rem;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;word-break:break-all;margin-bottom:12px}
+  a.go2{display:block;text-align:center;text-decoration:none;margin-bottom:10px}
+  footer a{color:inherit}
+  .mbox.wide{max-width:720px;max-height:90vh;overflow:auto}
+  .sp.left{text-align:left;margin:0 0 6px}
+  .hlist{max-height:50vh;overflow:auto;margin:10px 0 14px}
+  .hrow{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+  .hrow:hover{background:var(--bg)}
+  .hmain{min-width:0} .hurl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;word-break:break-all;color:var(--head)}
+  .hwhen{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .hright{text-align:right;flex:none} .hscore{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .hb{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.75rem}
+  .hb.safe,.hb.ok{background:var(--safe-bg);color:var(--safe)} .hb.warn{background:var(--warn-bg);color:var(--warn)} .hb.bad{background:var(--bad-bg);color:var(--bad)}
 </style>
 </head>
 <body>
@@ -165,7 +179,7 @@
     LinkGuard
   </a>
   <nav>
-    <a href="#how">How it works</a><a href="#tips">Stay safe</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="#tips">Stay safe</a><a href="#faq">FAQ</a>
     <span id="authArea"></span>
   </nav>
 </div></header>
@@ -199,7 +213,7 @@
   </div>
 
   <div class="secure"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 5 5 9-11"/></svg></span>
-    Private by design: we never store the links you check</div>
+    Private by design: only you can see your check history</div>
 
   <div id="usage" class="usage"></div>
   <div id="limitBox" class="limit"></div>
@@ -287,8 +301,8 @@
 <section id="plans"><div class="box">
   <h2>Plans</h2>
   <div class="cards">
-    <div class="card"><h3>Free</h3><p class="price">€0</p><p>10 link checks per day.<br>Full results and AI score.</p><button class="plan" disabled>Your starting plan</button></div>
-    <div class="card"><h3>Pro</h3><p class="price">€5 <small>/ month</small></p><p>500 link checks per day.<br>Scan history (coming soon).</p><button class="plan" disabled>Payments coming soon</button></div>
+    <div class="card"><h3>Free</h3><p class="price">€0</p><p>10 link checks per day.<br>Full results, AI score and check history.</p><button class="plan" disabled>Your starting plan</button></div>
+    <div class="card"><h3>Pro</h3><p class="price">€5 <small>/ month</small></p><p>500 link checks per day.<br>Everything in Free.</p><button class="plan" disabled>Payments coming soon</button></div>
     <div class="card"><h3>Business</h3><p class="price">€15 <small>/ month</small></p><p>Up to 5,000 checks per day (fair use).<br>Bulk checker, API access and look-alike domain finder (coming soon).</p><button class="plan" disabled>Payments coming soon</button></div>
   </div>
 </div></section>
@@ -300,10 +314,32 @@
   <details open><summary>I already clicked a suspicious link. What now?</summary><p>Close the page, enter no details, stop any download, run a security scan and watch your accounts for strange activity.</p></details>
   <details open><summary>Is HTTPS enough to prove a site is safe?</summary><p>No. HTTPS only means the connection is encrypted. Scammers can get HTTPS certificates too.</p></details>
   <details open><summary>How accurate is this tool?</summary><p>It combines look-alike rules with a Random Forest model trained on about 450,000 labelled URLs. On test data it had not seen, the model reached 99.26% accuracy and 97.2% recall. It only reads the address text, so use it as guidance, not a guarantee.</p></details>
-  <details open><summary>Do you store the links I check?</summary><p>No. We store only your email address and how many checks you used today, so we can apply your plan limit.</p></details>
+  <details open><summary>Do you keep a record of the links I check?</summary><p>Yes, for logged-in users, so you can see your history. We save the link without anything after a ? and without any username or password in it, plus the verdict and AI score. Only you can see it. We keep your latest 200 checks, and you can delete them any time from Check history.</p></details>
 </div></section>
 
-<footer><div class="box">LinkGuard is a student project and not a guarantee of safety. We store only your email and your daily check count.</div></footer>
+<footer><div class="box">LinkGuard is a student project and not a guarantee of safety. We store your email, your daily check count and your check history. Support: <a href="mailto:LinkGuard.support0@gmail.com">LinkGuard.support0@gmail.com</a></div></footer>
+
+<div id="historyModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+  <div class="mbox wide">
+    <button class="mclose" id="histClose" aria-label="Close">×</button>
+    <h3 id="histTitle">Check history</h3>
+    <p class="sp small left">Your latest checks, visible only to you. The phishing score is the AI model's estimated chance that a link is phishing (lower is safer). Click a row to check that link again.</p>
+    <div id="histList" class="hlist"></div>
+    <button class="gbtn" id="histClear">Clear history</button>
+  </div>
+</div>
+
+<div id="supportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+  <div class="mbox">
+    <button class="mclose" id="supportClose" aria-label="Close">×</button>
+    <h3 id="supportTitle">Help and support</h3>
+    <p class="sp">Need help or found a problem? Email us and we will reply as soon as we can.</p>
+    <div class="semail" id="supportEmail"></div>
+    <a class="go2" id="supportMail" href="#">Send email</a>
+    <button class="gbtn" id="supportCopy">Copy address</button>
+    <p class="sp small">Or <a href="#faq" id="supportFaq">read the FAQ</a>.</p>
+  </div>
+</div>
 
 <div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="mbox">
@@ -316,6 +352,7 @@
     <label>Password (8+ characters)<input id="authPass" type="password" autocomplete="current-password"></label>
     <button id="authGo" class="go2">Log in</button>
     <div id="authMsg" class="amsg"></div>
+    <p class="sp small left">We save your check history in your account. Only you can see it, and you can clear it any time.</p>
   </div>
 </div>
 
@@ -386,6 +423,55 @@ async function submitAuth() {
   $("authGo").disabled = false;
 }
 
+/* ---------- Check history ---------- */
+const STATUS_TEXT = { safe: "SAFE", ok: "LOOKS SAFE", warn: "SUSPICIOUS", bad: "FAKE / PHISHING" };
+function closeHistory() { $("historyModal").style.display = "none"; }
+async function openHistory() {
+  $("historyModal").style.display = "flex";
+  const clear = $("histClear"); clear.textContent = "Clear history"; clear.dataset.sure = "";
+  const list = $("histList"); list.textContent = "Loading…";
+  const rows = await rest("history?select=url,status,score,created_at&order=created_at.desc&limit=50");
+  list.textContent = "";
+  clear.style.display = rows.length ? "" : "none";
+  if (!rows.length) { list.textContent = "No checks yet. The links you check will appear here."; return; }
+  rows.forEach(r => {
+    const row = document.createElement("div"); row.className = "hrow"; row.title = "Click to check this link again";
+    const main = document.createElement("div"); main.className = "hmain";
+    const link = document.createElement("div"); link.className = "hurl"; link.textContent = r.url;
+    const when = document.createElement("div"); when.className = "hwhen"; when.textContent = new Date(r.created_at).toLocaleString();
+    main.append(link, when);
+    const badge = document.createElement("span"); badge.className = "hb " + r.status; badge.textContent = STATUS_TEXT[r.status] || r.status;
+    const score = document.createElement("div"); score.className = "hscore";
+    score.textContent = r.score === null ? "Phishing score: n/a" : "Phishing score: " + Math.round(r.score * 100) + "%";
+    const right = document.createElement("div"); right.className = "hright"; right.append(badge, score);
+    row.append(main, right);
+    row.addEventListener("click", () => { $("url").value = r.url; closeHistory(); $("url").focus(); });
+    list.appendChild(row);
+  });
+}
+async function clearHistory() {                  // two clicks needed, so nobody deletes by accident
+  const b = $("histClear");
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Click again to delete all"; return; }
+  const t = await getToken(); if (!t) return;
+  await fetch(SB_URL + "/rest/v1/history?id=gt.0", { method: "DELETE", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } });
+  openHistory();
+}
+
+/* ---------- Help and support window ---------- */
+const SUPPORT_EMAIL = "LinkGuard.support0@gmail.com";           // change the support address here
+function openSupport() {
+  $("supportEmail").textContent = SUPPORT_EMAIL;
+  $("supportMail").href = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("LinkGuard support");
+  $("supportModal").style.display = "flex";
+}
+function closeSupport() { $("supportModal").style.display = "none"; }
+async function copySupport() {
+  try { await navigator.clipboard.writeText(SUPPORT_EMAIL); }
+  catch (e) { const t = document.createElement("textarea"); t.value = SUPPORT_EMAIL; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); }
+  $("supportCopy").textContent = "Copied!";
+  setTimeout(() => { $("supportCopy").textContent = "Copy address"; }, 2000);
+}
+
 /* ---------- Theme (system / light / dark), used by the account menu ---------- */
 function savedTheme() { try { return localStorage.getItem("lg_theme") || "light"; } catch (e) { return "light"; } }
 function applyTheme(t) {
@@ -424,8 +510,9 @@ function renderAuth() {
   head.appendChild(who); menu.appendChild(head);
   const info = el("div", "minfo", usageText || "Loading your usage…"); info.id = "menuUsage"; menu.appendChild(info);
   const item = (text, fn) => { const b = el("button", "mitem", text); b.addEventListener("click", () => { closeMenu(); fn(); }); menu.appendChild(b); };
+  item("Check history", openHistory);
   item("Plans and upgrade", () => $("plans").scrollIntoView({ behavior: "smooth" }));
-  item("Help and support", () => $("faq").scrollIntoView({ behavior: "smooth" }));
+  item("Help and support", openSupport);
   menu.appendChild(el("div", "mdiv"));
   item("Sign out", () => { clearSession(); usageText = ""; renderAuth(); $("limitBox").style.display = "none"; $("result").style.display = "none"; });
   const theme = el("div", "mtheme");
@@ -585,10 +672,17 @@ $("tabLogin").addEventListener("click", () => setMode("login"));
 $("tabSignup").addEventListener("click", () => setMode("signup"));
 $("authGo").addEventListener("click", submitAuth);
 $("googleBtn").addEventListener("click", googleLogin);
+$("histClose").addEventListener("click", closeHistory);
+$("histClear").addEventListener("click", clearHistory);
+$("historyModal").addEventListener("click", e => { if (e.target === $("historyModal")) closeHistory(); });
+$("supportClose").addEventListener("click", closeSupport);
+$("supportFaq").addEventListener("click", closeSupport);
+$("supportCopy").addEventListener("click", copySupport);
+$("supportModal").addEventListener("click", e => { if (e.target === $("supportModal")) closeSupport(); });
 $("authPass").addEventListener("keydown", e => { if (e.key === "Enter") submitAuth(); });
 $("authClose").addEventListener("click", closeAuth);
 $("authModal").addEventListener("click", e => { if (e.target === $("authModal")) closeAuth(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAuth(); closeMenu(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAuth(); closeMenu(); closeSupport(); closeHistory(); } });
 ["youtube.com", "youtubee.com", "youtube-login.com", "paypa1.com", "http://192.168.0.1/verify"].forEach(s => {
   const b = document.createElement("button"); b.textContent = s;
   b.addEventListener("click", () => { $("url").value = s; run(); });
