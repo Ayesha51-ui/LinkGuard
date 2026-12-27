@@ -139,6 +139,21 @@
   .gbtn:hover{background:var(--bg)}
   .or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:.85rem}
   .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  /* ===== Account menu ===== */
+  .acct{position:relative}
+  .avatar{width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:.95rem;display:grid;place-items:center;flex:none}
+  .avatar.sm{width:44px;height:44px;cursor:default}
+  .menu{display:none;position:absolute;right:0;top:50px;width:280px;background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:8px;z-index:30;text-align:left}
+  .menu.open{display:block}
+  .mhead{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:var(--bg);margin-bottom:6px}
+  .mwho{min-width:0} .mname{font-weight:700;color:var(--head)} .msub{font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .minfo{padding:8px 12px;font-size:.9rem;color:var(--muted)}
+  .mitem{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:10px;color:var(--ink);font-size:1rem}
+  .mitem:hover{background:var(--bg)}
+  .mdiv{height:1px;background:var(--line);margin:6px 0}
+  .mtheme{display:flex;gap:6px;padding:6px;background:var(--bg);border-radius:12px;margin-top:6px}
+  .mtheme button{flex:1;padding:7px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:1.05rem}
+  .mtheme button.on{background:var(--white);box-shadow:0 1px 3px rgba(15,23,42,.15)}
 </style>
 </head>
 <body>
@@ -322,7 +337,8 @@ try { session = JSON.parse(localStorage.getItem("lg_session")); } catch (e) {}
 function saveSession(d) {                       // d = answer from Supabase login
   session = { access_token: d.access_token, refresh_token: d.refresh_token,
               expires_at: Date.now() + (d.expires_in || 3600) * 1000,
-              email: (d.user && d.user.email) || (session && session.email) || "" };
+              email: (d.user && d.user.email) || (session && session.email) || "",
+              name: (d.user && d.user.user_metadata && (d.user.user_metadata.full_name || d.user.user_metadata.name)) || (session && session.name) || "" };
   try { localStorage.setItem("lg_session", JSON.stringify(session)); } catch (e) {}
 }
 function clearSession() { session = null; try { localStorage.removeItem("lg_session"); } catch (e) {} }
@@ -370,20 +386,59 @@ async function submitAuth() {
   $("authGo").disabled = false;
 }
 
-/* Header buttons change when you are logged in */
-function renderAuth() {
-  const a = $("authArea"); a.textContent = "";
-  const btn = (text, cls, fn) => { const b = document.createElement("button"); b.textContent = text; b.className = cls; b.addEventListener("click", fn); a.appendChild(b); };
-  if (session) {
-    const s = document.createElement("span"); s.className = "who"; s.textContent = session.email; a.appendChild(s);
-    btn("Log out", "pill ghost", () => { clearSession(); renderAuth(); $("limitBox").style.display = "none"; });
-  } else {
-    btn("Log in", "pill ghost", () => openAuth("", "login"));
-    btn("Sign up", "pill", () => openAuth("", "signup"));
-    $("usage").textContent = "Free account: 10 checks a day, no card needed.";
-  }
+/* ---------- Theme (system / light / dark), used by the account menu ---------- */
+function savedTheme() { try { return localStorage.getItem("lg_theme") || "light"; } catch (e) { return "light"; } }
+function applyTheme(t) {
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("lg_theme", t); } catch (e) {}
 }
 
+/* ---------- Header: login buttons, or the round account button with its menu ---------- */
+let usageText = "";                              // e.g. "Free plan: 7 of 10 checks left today"
+function initials() {
+  const src = (session.name || "").trim() || session.email.split("@")[0].replace(/[^a-zA-Z0-9]+/g, " ").trim();
+  const parts = src.split(/\s+/).filter(Boolean);
+  return ((parts[0] ? parts[0][0] : "?") + (parts[1] ? parts[1][0] : (parts[0] && parts[0][1]) || "")).toUpperCase();
+}
+function closeMenu() { const m = document.querySelector(".menu"); if (m) m.classList.remove("open"); }
+
+function renderAuth() {
+  const a = $("authArea"); a.textContent = "";
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
+  if (!session) {                                // logged out: two buttons
+    const login = el("button", "pill ghost", "Log in"); login.addEventListener("click", () => openAuth("", "login"));
+    const signup = el("button", "pill", "Sign up"); signup.addEventListener("click", () => openAuth("", "signup"));
+    a.append(login, signup);
+    $("usage").textContent = "Free account: 10 checks a day, no card needed.";
+    return;
+  }
+  const wrap = el("div", "acct");                // logged in: avatar + dropdown menu
+  const av = el("button", "avatar", initials());
+  av.setAttribute("aria-label", "Account menu"); av.setAttribute("aria-expanded", "false");
+  const menu = el("div", "menu");
+  const head = el("div", "mhead"); head.appendChild(el("div", "avatar sm", initials()));
+  const who = el("div", "mwho");
+  who.appendChild(el("div", "mname", session.name || session.email.split("@")[0]));
+  who.appendChild(el("div", "msub", session.email));
+  head.appendChild(who); menu.appendChild(head);
+  const info = el("div", "minfo", usageText || "Loading your usage…"); info.id = "menuUsage"; menu.appendChild(info);
+  const item = (text, fn) => { const b = el("button", "mitem", text); b.addEventListener("click", () => { closeMenu(); fn(); }); menu.appendChild(b); };
+  item("Plans and upgrade", () => $("plans").scrollIntoView({ behavior: "smooth" }));
+  item("Help and support", () => $("faq").scrollIntoView({ behavior: "smooth" }));
+  menu.appendChild(el("div", "mdiv"));
+  item("Sign out", () => { clearSession(); usageText = ""; renderAuth(); $("limitBox").style.display = "none"; $("result").style.display = "none"; });
+  const theme = el("div", "mtheme");
+  [["system", "🖥"], ["light", "☀"], ["dark", "🌙"]].forEach(([t, icon]) => {
+    const b = el("button", t === savedTheme() ? "on" : "", icon); b.title = cap(t);
+    b.addEventListener("click", () => { applyTheme(t); theme.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); });
+    theme.appendChild(b);
+  });
+  menu.appendChild(theme);
+  av.addEventListener("click", e => { e.stopPropagation(); const open = menu.classList.toggle("open"); av.setAttribute("aria-expanded", String(open)); });
+  wrap.append(av, menu); a.appendChild(wrap);
+}
+document.addEventListener("click", e => { if (!e.target.closest(".acct")) closeMenu(); });
 /* ---------- Continue with Google ----------
    Supabase sends the person to Google, then back to this page with a login token in the address. */
 function googleLogin() {
@@ -403,7 +458,7 @@ async function finishGoogleLogin() {
     const res = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } });
     const u = await res.json();
     saveSession({ access_token: token, refresh_token: p.get("refresh_token"),
-                  expires_in: parseInt(p.get("expires_in"), 10) || 3600, user: { email: u.email } });
+                  expires_in: parseInt(p.get("expires_in"), 10) || 3600, user: { email: u.email, user_metadata: u.user_metadata } });
     renderAuth();
   } catch (e) {}
 }
@@ -415,7 +470,9 @@ async function rest(path) {                     // read your own rows (protected
   return res.ok ? res.json() : [];
 }
 function showUsage(plan, limit, used) {
-  $("usage").textContent = `${cap(plan)} plan: ${Math.max(0, limit - used)} of ${limit} checks left today`;
+  usageText = `${cap(plan)} plan: ${Math.max(0, limit - used)} of ${limit} checks left today`;
+  $("usage").textContent = usageText;
+  if ($("menuUsage")) $("menuUsage").textContent = usageText;
 }
 async function refreshUsage() {
   if (!session) return;
@@ -531,12 +588,13 @@ $("googleBtn").addEventListener("click", googleLogin);
 $("authPass").addEventListener("keydown", e => { if (e.key === "Enter") submitAuth(); });
 $("authClose").addEventListener("click", closeAuth);
 $("authModal").addEventListener("click", e => { if (e.target === $("authModal")) closeAuth(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeAuth(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAuth(); closeMenu(); } });
 ["youtube.com", "youtubee.com", "youtube-login.com", "paypa1.com", "http://192.168.0.1/verify"].forEach(s => {
   const b = document.createElement("button"); b.textContent = s;
   b.addEventListener("click", () => { $("url").value = s; run(); });
   $("chips").appendChild(b);
 });
+applyTheme(savedTheme());
 renderAuth();
 finishGoogleLogin().then(() => { if (session) refreshUsage(); });
 </script>
