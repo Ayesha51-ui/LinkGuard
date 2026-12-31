@@ -168,6 +168,12 @@
   .hright{text-align:right;flex:none} .hscore{font-size:.8rem;color:var(--muted);margin-top:4px}
   .hb{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.75rem}
   .hb.safe,.hb.ok{background:var(--safe-bg);color:var(--safe)} .hb.warn{background:var(--warn-bg);color:var(--warn)} .hb.bad{background:var(--bad-bg);color:var(--bad)}
+  .extbox{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--white);border:1px solid var(--line);border-radius:28px;padding:32px}
+  .extbox p{margin:0 0 14px}
+  .extbox .small{font-size:.9rem;color:var(--muted)}
+  a.dl{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px;margin:4px 0 12px}
+  .extsteps{margin:0;padding-left:22px} .extsteps li{margin-bottom:10px}
+  @media(max-width:760px){.extbox{grid-template-columns:1fr;padding:22px}}
 </style>
 </head>
 <body>
@@ -179,7 +185,7 @@
     LinkGuard
   </a>
   <nav>
-    <a href="#how">How it works</a><a href="#tips">Stay safe</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="#tips">Stay safe</a><a href="#extension">Extension</a><a href="#faq">FAQ</a>
     <span id="authArea"></span>
   </nav>
 </div></header>
@@ -297,6 +303,26 @@
   </div>
 </div></section>
 
+<!-- ===== EXTENSION ===== -->
+<section id="extension" style="padding-top:0"><div class="box">
+  <h2>Get the browser extension</h2>
+  <div class="extbox">
+    <div>
+      <p>LinkGuard checks every page you open and shows a badge on its toolbar icon: green ✓ for safe, amber ! for suspicious and red ✕ for fake. Right-click any link to check it before you click, or use the floating bubble to see the phishing probability.</p>
+      <a class="dl" href="linkguard-extension.zip" download>⬇ Download the extension</a>
+      <p class="small">Version 1.4.0 · about 28 KB · works in Chrome, Edge and Opera · free</p>
+      <p class="small">It is not in the browser stores yet, so you add it by hand with the steps on the right. Quick checks run on your device. The AI check sends only the page address to LinkGuard and needs a free account.</p>
+    </div>
+    <ol class="extsteps">
+      <li><b>Download</b> the file, then <b>extract</b> it (right-click, then Extract All).</li>
+      <li>Open <b>chrome://extensions</b>, <b>edge://extensions</b> or <b>opera://extensions</b> and turn on <b>Developer mode</b>.</li>
+      <li>Click <b>Load unpacked</b> and choose the folder that <b>directly contains manifest.json</b>.</li>
+      <li>Pin the LinkGuard icon, or right-click any link and choose <b>Check this link with LinkGuard</b>.</li>
+      <li>Open this website once while logged in, so the extension picks up your login.</li>
+    </ol>
+  </div>
+</div></section>
+
 <!-- ===== PLANS ===== -->
 <section id="plans"><div class="box">
   <h2>Plans</h2>
@@ -314,6 +340,7 @@
   <details open><summary>I already clicked a suspicious link. What now?</summary><p>Close the page, enter no details, stop any download, run a security scan and watch your accounts for strange activity.</p></details>
   <details open><summary>Is HTTPS enough to prove a site is safe?</summary><p>No. HTTPS only means the connection is encrypted. Scammers can get HTTPS certificates too.</p></details>
   <details open><summary>How accurate is this tool?</summary><p>It combines look-alike rules with a Random Forest model trained on about 450,000 labelled URLs. On test data it had not seen, the model reached 99.26% accuracy and 97.2% recall. It only reads the address text, so use it as guidance, not a guarantee.</p></details>
+  <details open><summary>Which browsers does the extension work in?</summary><p>Chrome, Edge, Opera and other Chromium-based browsers. Firefox and Safari are not supported yet.</p></details>
   <details open><summary>Do you keep a record of the links I check?</summary><p>Yes, for logged-in users, so you can see your history. We save the link without anything after a ? and without any username or password in it, plus the verdict and AI score. Only you can see it. We keep your latest 200 checks, and you can delete them any time from Check history.</p></details>
 </div></section>
 
